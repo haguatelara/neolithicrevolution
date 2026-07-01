@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Domino Effect: How the Neolithic Revolution Began</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #FAF6EC;
+    --bg-warm: #F3EBDA;
+    --card: #FFFFFF;
+    --ink: #3B392F;
+    --ink-soft: #6C6858;
+    --green-deep: #5C7A5B;
+    --green-mid: #8AAA82;
+    --green-pale: #D9E5CC;
+    --clay: #C79A6B;
+    --clay-pale: #EEDCC3;
+    --line: #E4D9C2;
+    --shadow: 0 10px 30px rgba(92, 84, 55, 0.10);
+    --shadow-soft: 0 4px 14px rgba(92, 84, 55, 0.08);
+    --radius-lg: 26px;
+    --radius-md: 18px;
+    --radius-sm: 12px;
+  }
+
+  *{ box-sizing: border-box; }
+  html{ scroll-behavior: smooth; }
+
+  body{
+    margin:0;
+    font-family:'Lexend', sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
+  }
+
+  /* ---------- Domino tile motif (used as progress track + signature element) ---------- */
+  .domino-track{
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap: 14px;
+    padding: 18px 16px;
+    background: rgba(250, 246, 236, 0.92);
+    backdrop-filter: blur(6px);
+    border-bottom: 1px solid var(--line);
+  }
+  .domino{
+    width: 30px;
+    height: 56px;
+    background: #fff;
+    border: 2px solid var(--green-mid);
+    border-radius: 7px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:space-around;
+    padding: 6px 0;
+    cursor: pointer;
+    transform-origin: bottom center;
+    transition: transform .35s ease, background .35s ease, border-color .35s ease, opacity .35s ease;
+    opacity: 0.45;
+  }
+  .domino .pip-row{ display:flex; gap:4px; }
+  .domino .pip{ width:5px; height:5px; border-radius:50%; background: var(--green-mid); transition: background .3s ease; }
+  .domino.done{ opacity:1; background: var(--green-deep); border-color: var(--green-deep); transform: rotate(14deg) translateY(3px); }
+  .domino.done .pip{ background: #fff; }
+  .domino.active{ opacity:1; border-color: var(--clay); box-shadow: 0 6px 14px rgba(199,154,107,0.35); }
+  .domino.active .pip{ background: var(--clay); }
+  .domino.locked{ cursor: not-allowed; }
+
+  .app{ max-width: 900px; margin: 0 auto; padding: 28px 20px 80px; }
+
+  .screen{ display:none; animation: fadeUp .5s ease; }
+  .screen.visible{ display:block; }
+
+  @keyframes fadeUp{
+    from{ opacity:0; transform: translateY(14px); }
+    to{ opacity:1; transform: translateY(0); }
+  }
+
+  .eyebrow{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    font-size: 0.8rem;
+    font-weight:600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--green-deep);
+    background: var(--green-pale);
+    padding: 6px 14px;
+    border-radius: 999px;
+    margin-bottom: 16px;
+  }
+
+  h1{
+    font-size: clamp(1.8rem, 4.5vw, 2.6rem);
+    font-weight: 700;
+    line-height: 1.15;
+    margin: 0 0 14px;
+    color: var(--ink);
+  }
+  h2{
+    font-size: clamp(1.3rem, 3vw, 1.7rem);
+    font-weight: 600;
+    margin: 0 0 12px;
+  }
+  p{ font-size: 1.05rem; line-height: 1.7; color: var(--ink-soft); margin: 0 0 14px; }
+  strong{ color: var(--ink); font-weight: 600; }
+
+  .card{
+    background: var(--card);
+    border-radius: var(--radius-lg);
+    padding: 28px;
+    box-shadow: var(--shadow);
+    margin-bottom: 22px;
+    border: 1px solid var(--line);
+  }
+
+  .image-placeholder{
+    border: 2px dashed var(--green-mid);
+    background: var(--green-pale);
+    border-radius: var(--radius-md);
+    min-height: 160px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color: var(--green-deep);
+    font-weight: 500;
+    text-align:center;
+    padding: 20px;
+    margin-bottom: 20px;
+    font-size: 0.95rem;
+  }
+
+  .activity-image{
+    width: 100%;
+    max-height: 340px;
+    object-fit: cover;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-soft);
+    display: block;
+    margin-bottom: 20px;
+  }
+
+  .btn{
+    font-family:'Lexend', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    border: none;
+    border-radius: 999px;
+    padding: 14px 30px;
+    cursor: pointer;
+    transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+    background: var(--green-deep);
+    color: #fff;
+    box-shadow: var(--shadow-soft);
+  }
+  .btn:hover{ transform: translateY(-2px); box-shadow: 0 10px 20px rgba(92,122,91,0.3); }
+  .btn:active{ transform: translateY(0); }
+  .btn.secondary{ background: #fff; color: var(--green-deep); border: 2px solid var(--green-mid); }
+  .btn:disabled{ opacity: 0.4; cursor: not-allowed; transform:none; box-shadow:none; }
+
+  .btn-row{ display:flex; gap:14px; flex-wrap:wrap; justify-content:center; margin-top: 18px; }
+
+  /* ---------- Screen 1: Voting ---------- */
+  .vote-counter{
+    text-align:center;
+    font-size: 1.1rem;
+    font-weight:600;
+    color: var(--green-deep);
+    margin-bottom: 18px;
+  }
+  .vote-counter span{ font-size: 1.6rem; }
+
+  .vote-options{
+    display:grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+  .vote-option{
+    background: var(--bg-warm);
+    border: 2px solid transparent;
+    border-radius: var(--radius-md);
+    padding: 22px 16px;
+    text-align:center;
+    cursor:pointer;
+    transition: transform .2s ease, border-color .2s ease, background .2s ease;
+    font-family:'Lexend', sans-serif;
+  }
+  .vote-option:hover{ transform: translateY(-3px); border-color: var(--green-mid); }
+  .vote-option .icon{ font-size: 2.2rem; display:block; margin-bottom: 8px; }
+  .vote-option .label{ font-weight:600; font-size: 1rem; color: var(--ink); }
+  .vote-option .tally{ margin-top:10px; font-size:0.85rem; color: var(--ink-soft); }
+  .vote-option:disabled{ opacity: 0.55; cursor: not-allowed; }
+
+  .reaction-message{
+    background: var(--clay-pale);
+    border-left: 4px solid var(--clay);
+    border-radius: var(--radius-sm);
+    padding: 14px 18px;
+    font-size: 0.98rem;
+    color: var(--ink);
+    min-height: 20px;
+    transition: opacity .3s ease;
+  }
+
+  .result-box{ display:none; }
+  .result-box.visible{ display:block; animation: fadeUp .5s ease; }
+
+  .sprout-anim{
+    display:flex;
+    align-items:flex-end;
+    justify-content:center;
+    gap: 10px;
+    font-size: 2.6rem;
+    margin: 10px 0 6px;
+  }
+  .sprout-anim span{ opacity:0; transform: translateY(10px) scale(0.7); animation: pop .6s ease forwards; }
+  .sprout-anim span:nth-child(1){ animation-delay: .1s; }
+  .sprout-anim span:nth-child(2){ animation-delay: .6s; }
+  .sprout-anim span:nth-child(3){ animation-delay: 1.1s; }
+  @keyframes pop{ to{ opacity:1; transform: translateY(0) scale(1); } }
+
+  /* ---------- Screen 2: Notebook template ---------- */
+  .box-chain{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    justify-content:center;
+    gap: 6px;
+    margin: 22px 0;
+  }
+  .box-chain .box{
+    width: 64px; height: 46px;
+    border: 2px solid var(--green-deep);
+    border-radius: 10px;
+    background: var(--bg-warm);
+  }
+  .box-chain .arrow{ color: var(--green-deep); font-size: 1.3rem; }
+
+  .example-chain{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap: 4px;
+    background: var(--bg-warm);
+    border-radius: var(--radius-md);
+    padding: 20px;
+    max-width: 320px;
+    margin: 20px auto 0;
+  }
+  .example-chain .step{ font-weight:600; padding: 8px 16px; }
+  .example-chain .down{ color: var(--green-deep); font-size: 1.2rem; }
+
+  /* ---------- Screen 3: build-your-own flowchart ---------- */
+  .word-bank{
+    display:flex;
+    flex-wrap:wrap;
+    gap: 12px;
+    justify-content:center;
+    background: var(--bg-warm);
+    border-radius: var(--radius-md);
+    padding: 18px;
+    margin-bottom: 26px;
+  }
+  .event-tile{
+    background: #fff;
+    border: 2px solid var(--line);
+    border-radius: var(--radius-sm);
+    padding: 10px 16px;
+    cursor: pointer;
+    transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+    display:flex;
+    align-items:center;
+    gap: 8px;
+  }
+  .event-tile:hover{ transform: translateY(-2px); border-color: var(--green-mid); }
+  .event-tile.selected{ border-color: var(--clay); box-shadow: 0 0 0 3px rgba(199,154,107,0.3); transform: translateY(-2px); }
+  .event-tile .icon{ font-size: 1.3rem; }
+  .event-tile .name{ font-weight:600; font-size: 0.92rem; }
+  .word-bank-empty{ color: var(--ink-soft); font-size: 0.9rem; text-align:center; padding: 8px; }
+
+  .flowchart{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+  }
+  .flow-slot{
+    position:relative;
+    width: 100%;
+    max-width: 420px;
+    min-height: 60px;
+    border: 2px dashed var(--green-mid);
+    border-radius: var(--radius-sm);
+    background: var(--green-pale);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap: 10px;
+    padding: 10px 40px;
+    cursor: pointer;
+    transition: background .25s ease, border-color .25s ease, box-shadow .25s ease;
+  }
+  .flow-slot .empty-label{ color: var(--green-deep); font-size: 0.85rem; font-weight: 500; }
+  .flow-slot.filled{ background: #fff; border-style: solid; border-color: var(--green-deep); }
+  .flow-slot.selected{ border-color: var(--clay); box-shadow: 0 0 0 3px rgba(199,154,107,0.35); }
+  .flow-slot .icon{ font-size: 1.5rem; }
+  .flow-slot .name{ font-weight:600; }
+  .flow-slot .step-n{
+    position:absolute; top:-10px; left:-10px;
+    background: var(--green-deep); color:#fff;
+    width:26px; height:26px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-size:0.8rem; font-weight:700; box-shadow: var(--shadow-soft);
+  }
+  .flow-slot .remove-btn{
+    position:absolute; top:-10px; right:-10px;
+    width:26px; height:26px; border-radius:50%;
+    background: var(--clay); color:#fff; border: none;
+    font-size: 0.85rem; cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    box-shadow: var(--shadow-soft);
+  }
+  .flow-connector{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    width: 100%;
+    max-width: 420px;
+    gap: 6px;
+    padding: 10px 0 16px;
+  }
+  .flow-connector .flow-arrow{ color: var(--green-deep); font-size: 1.4rem; line-height:1; }
+  .flow-connector .flow-explain-label{
+    font-size: 0.72rem; font-weight:600; letter-spacing:0.05em; text-transform:uppercase;
+    color: var(--ink-soft); align-self:flex-start; margin-left: 4px;
+  }
+  .flow-explain{
+    width: 100%;
+    border: 2px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--bg-warm);
+    padding: 10px 12px;
+    font-family: 'Lexend', sans-serif;
+    font-size: 0.92rem;
+    color: var(--ink);
+    resize: vertical;
+    min-height: 50px;
+  }
+  .flow-explain:focus{ outline:none; border-color: var(--green-mid); background:#fff; }
+
+  .check-row{ text-align:center; margin-top: 10px; }
+
+  /* ---------- Screen 4: answer key ---------- */
+  .answer-chain{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+  }
+  .flip-card{
+    position:relative;
+    perspective: 1000px;
+    width: 100%;
+    max-width: 420px;
+    height: 130px;
+    cursor: pointer;
+  }
+  .flip-inner{
+    position:relative;
+    width:100%; height:100%;
+    transition: transform .5s;
+    transform-style: preserve-3d;
+  }
+  .flip-card.flipped .flip-inner{ transform: rotateY(180deg); }
+  .flip-front, .flip-back{
+    position:absolute; inset:0;
+    border-radius: var(--radius-md);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding: 16px;
+    backface-visibility: hidden;
+  }
+  .flip-front{ background: var(--bg-warm); border: 2px solid var(--line); }
+  .flip-front .icon{ font-size: 1.9rem; margin-bottom: 6px; }
+  .flip-front .name{ font-weight: 600; }
+  .flip-back{ background: var(--green-deep); color: #fff; transform: rotateY(180deg); font-size: 0.88rem; line-height:1.5; }
+  .answer-step-n{
+    position:absolute; top:-10px; left:-10px;
+    background: var(--clay); color:#fff;
+    width:26px; height:26px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-size:0.8rem; font-weight:700; box-shadow: var(--shadow-soft);
+    z-index: 2;
+  }
+  .answer-arrow{ color: var(--green-deep); font-size: 1.4rem; padding: 8px 0; }
+
+  /* ---------- Screen 5: reflection ---------- */
+  .reflect-list{ list-style: none; margin:0; padding:0; }
+  .reflect-list li{
+    background: var(--bg-warm);
+    border-radius: var(--radius-md);
+    padding: 18px 20px;
+    margin-bottom: 12px;
+    font-weight: 500;
+    display:flex;
+    gap: 12px;
+  }
+  .reflect-list .num{
+    color: var(--clay);
+    font-weight: 700;
+  }
+  .final-message{
+    background: var(--green-deep);
+    color: #fff;
+    border-radius: var(--radius-lg);
+    padding: 26px 28px;
+    margin-top: 20px;
+    text-align:center;
+  }
+  .final-message p{ color: #F2EEE1; margin-bottom:8px; font-size: 1.08rem; }
+  .final-message p:last-child{ margin-bottom:0; font-weight:600; color:#fff; }
+
+  footer.nav-bottom{
+    display:flex;
+    justify-content:center;
+    margin-top: 10px;
+  }
+
+  @media (max-width: 480px){
+    .domino{ width:22px; height:42px; }
+    .domino .pip{ width:4px; height:4px; }
+    .card{ padding: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="domino-track" id="dominoTrack" aria-label="Lesson progress"></div>
+
+<div class="app">
+
+  <!-- SCREEN 1 -->
+  <section class="screen visible" id="screen-1">
+    <span class="eyebrow">Introductory Activity</span>
+    <h1>The Ice Age Is Changing...</h1>
+
+    <div class="card">
+      <div class="image-placeholder" id="iceAgeImage"><img class="activity-image" src="https://i.imgur.com/8YgYn65.jpeg" alt="Ice Age environment image"></div>
+      <p>The Ice Age is ending. Large animals are becoming harder to find. New plants are growing in different places.</p>
+      <p><strong>The way humans lived must change.</strong></p>
+      <p>Your group must decide how to survive.</p>
+    </div>
+
+    <div class="card">
+      <h2>Class Vote: How Will You Survive?</h2>
+      <div class="vote-counter">Current Votes: <span id="voteCount">0</span> / 5</div>
+
+      <div class="vote-options">
+        <button class="vote-option" data-choice="A" onclick="castVote('A')">
+          <span class="icon">🏹</span>
+          <span class="label">Continue hunting only</span>
+          <div class="tally" id="tallyA">0 votes</div>
+        </button>
+        <button class="vote-option" data-choice="B" onclick="castVote('B')">
+          <span class="icon">🚶</span>
+          <span class="label">Move and search for new places forever</span>
+          <div class="tally" id="tallyB">0 votes</div>
+        </button>
+        <button class="vote-option" data-choice="C" onclick="castVote('C')">
+          <span class="icon">🌱</span>
+          <span class="label">Learn to grow plants</span>
+          <div class="tally" id="tallyC">0 votes</div>
+        </button>
+      </div>
+
+      <div class="reaction-message" id="reactionMessage">Cast your first vote to see what happens.</div>
+    </div>
+
+    <div class="card result-box" id="resultBox">
+      <h2 id="resultTitle"></h2>
+      <div id="resultBody"></div>
+      <div class="btn-row">
+        <button class="btn" onclick="goToScreen(2)">Continue to Domino Effect Activity</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN 2 -->
+  <section class="screen" id="screen-2">
+    <span class="eyebrow">Notebook Activity</span>
+    <h1>Your Task: Create a Domino Effect Flowchart</h1>
+
+    <div class="card">
+      <p>History works like dominoes. One event causes another event.</p>
+      <p>In your activity notebook, draw connected boxes with arrows.</p>
+
+      <div class="box-chain" aria-hidden="true">
+        <div class="box"></div><span class="arrow">→</span>
+        <div class="box"></div><span class="arrow">→</span>
+        <div class="box"></div><span class="arrow">→</span>
+        <div class="box"></div><span class="arrow">→</span>
+        <div class="box"></div><span class="arrow">→</span>
+        <div class="box"></div><span class="arrow">→</span>
+        <div class="box"></div>
+      </div>
+
+      <p style="text-align:center;">The arrow means: <strong>"This event caused the next event."</strong></p>
+
+      <div class="example-chain">
+        <div class="step">Climate Change</div>
+        <div class="down">↓</div>
+        <div class="step">Plants Changed</div>
+        <div class="down">↓</div>
+        <div class="step">Humans Adapted</div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn secondary" onclick="goToScreen(1)">Back</button>
+        <button class="btn" onclick="goToScreen(3)">Next: Build Your Flowchart</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN 3 -->
+  <section class="screen" id="screen-3">
+    <span class="eyebrow">Notebook Activity</span>
+    <h1>Build Your Domino Flowchart</h1>
+    <div class="card">
+      <p>Here are the events, jumbled up. Tap an event card, then tap a box to place it in the order you think it happened. To rearrange, tap a filled box and tap another box to swap them &mdash; no need to start over.</p>
+      <p>Under each arrow, write how one event caused the next.</p>
+
+      <h2 style="margin-top:6px;">Jumbled Events</h2>
+      <div class="word-bank" id="wordBank"></div>
+
+      <h2>Your Flowchart</h2>
+      <div class="flowchart" id="flowchart"></div>
+
+      <div class="check-row">
+        <button class="btn secondary" onclick="resetFlowchart()">Clear All</button>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn secondary" onclick="goToScreen(2)">Back</button>
+        <button class="btn" onclick="goToScreen(4)">Next: See the Answer Key</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN 4 -->
+  <section class="screen" id="screen-4">
+    <span class="eyebrow">Domino Events &mdash; Answer Key</span>
+    <h1>Check Your Flowchart</h1>
+    <div class="card">
+      <p>These cards are in the correct order. Compare them with the flowchart and explanations you wrote in the Notebook Activity. Tap a card to reveal how that event connected to the next.</p>
+      <div class="answer-chain" id="answerChain"></div>
+      <div class="btn-row">
+        <button class="btn secondary" onclick="goToScreen(3)">Back</button>
+        <button class="btn" onclick="goToScreen(5)">Next: Final Reflection</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN 5 -->
+  <section class="screen" id="screen-5">
+    <span class="eyebrow">Final Reflection</span>
+    <h1>Think Like a Historian</h1>
+    <div class="card">
+      <img class="activity-image" src="https://i.imgur.com/KmXU0wQ.jpeg" alt="A growing plant, symbolizing human adaptation and new beginnings">
+      <ul class="reflect-list">
+        <li><span class="num">1.</span><span>Why did humans need to adapt?</span></li>
+        <li><span class="num">2.</span><span>How did one change create another change?</span></li>
+        <li><span class="num">3.</span><span>Why is the Neolithic Revolution considered a turning point?</span></li>
+      </ul>
+
+      <div class="final-message">
+        <p>Humans survived because they adapted.</p>
+        <p>The Neolithic Revolution shows how humans transformed their relationship with the environment.</p>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn secondary" onclick="goToScreen(4)">Back</button>
+      </div>
+    </div>
+  </section>
+
+  <footer class="nav-bottom"></footer>
+</div>
+
+<script>
+  /* ---------------- Domino progress track ---------------- */
+  const TOTAL_SCREENS = 5;
+  let currentScreen = 1;
+  let highestReached = 1;
+
+  function renderTrack(){
+    const track = document.getElementById('dominoTrack');
+    track.innerHTML = '';
+    for(let i=1; i<=TOTAL_SCREENS; i++){
+      const d = document.createElement('div');
+      d.className = 'domino';
+      if(i < currentScreen) d.classList.add('done');
+      if(i === currentScreen) d.classList.add('active');
+      if(i > highestReached) d.classList.add('locked');
+      d.innerHTML = '<div class="pip-row"><span class="pip"></span></div><div class="pip-row"><span class="pip"></span><span class="pip"></span></div>';
+      d.setAttribute('aria-label', 'Go to screen ' + i);
+      d.onclick = () => { if(i <= highestReached) goToScreen(i); };
+      track.appendChild(d);
+    }
+  }
+
+  function goToScreen(n){
+    currentScreen = n;
+    if(n > highestReached) highestReached = n;
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('visible'));
+    document.getElementById('screen-' + n).classList.add('visible');
+    renderTrack();
+    window.scrollTo({top: 0, behavior: 'smooth'});
+    if(n === 3) initFlowchart();
+    if(n === 4) initAnswerKey();
+  }
+
+  renderTrack();
+
+  /* ---------------- Screen 1: Voting simulation ---------------- */
+  let votes = { A: 0, B: 0, C: 0 };
+  let totalVotes = 0;
+
+  const reactions = {
+    A: "Hunting helps survival, but animals may disappear.",
+    B: "Migration helps humans find resources, but they continue searching.",
+    C: "Growing plants creates a new way to survive."
+  };
+
+  function castVote(choice){
+    if(totalVotes >= 5) return;
+    votes[choice]++;
+    totalVotes++;
+
+    document.getElementById('voteCount').textContent = totalVotes;
+    document.getElementById('tallyA').textContent = votes.A + ' votes';
+    document.getElementById('tallyB').textContent = votes.B + ' votes';
+    document.getElementById('tallyC').textContent = votes.C + ' votes';
+
+    const msg = document.getElementById('reactionMessage');
+    msg.style.opacity = 0;
+    setTimeout(() => {
+      msg.textContent = reactions[choice];
+      msg.style.opacity = 1;
+    }, 150);
+
+    if(totalVotes >= 5){
+      document.querySelectorAll('.vote-option').forEach(btn => btn.disabled = true);
+      setTimeout(showResult, 500);
+    }
+  }
+
+  function showResult(){
+    const winner = Object.keys(votes).reduce((a,b) => votes[a] >= votes[b] ? a : b);
+    const box = document.getElementById('resultBox');
+    const title = document.getElementById('resultTitle');
+    const body = document.getElementById('resultBody');
+
+    if(winner === 'A'){
+      title.textContent = 'Your Group Continued the Old Way of Life';
+      body.innerHTML = `
+        <p>Your group continued the old way of life.</p>
+        <p>However, changing environments made survival more difficult.</p>
+        <p><strong>Humans needed a new solution.</strong></p>
+      `;
+    } else if(winner === 'B'){
+      title.textContent = 'Your Group Kept Migrating';
+      body.innerHTML = `
+        <p>Your group continued migrating.</p>
+        <p>Movement helped humans survive, but eventually humans discovered another possibility: changing how they produced food.</p>
+      `;
+    } else {
+      title.textContent = 'A Major Turning Point!';
+      body.innerHTML = `
+        <p>The class discovered a major turning point!</p>
+        <p>Learning to grow plants changed human history.</p>
+        <img class="activity-image" src="https://i.imgur.com/gHGJCEJ.jpeg" alt="A young plant growing">
+        <p style="text-align:center;"><strong>This idea became the foundation of the Neolithic Revolution.</strong></p>
+      `;
+    }
+
+    box.classList.add('visible');
+    box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  /* ---------------- Screen 3: Domino event ordering ---------------- */
+  const dominoEvents = [
+    { id:1, icon:'🌡', name:'Climate Change', desc:'The Ice Age ended and environments changed.', link:'Changing environments affected animals and resources.' },
+    { id:2, icon:'🌱', name:'Plant Cultivation', desc:'Humans began growing plants.', link:'Growing food made survival more predictable.' },
+    { id:3, icon:'🐑', name:'Domestication', desc:'Humans raised animals.', link:'Animals provided food and materials.' },
+    { id:4, icon:'🏘', name:'Settlements', desc:'Humans built permanent communities.', link:'Stable food allowed people to stay in one place.' },
+    { id:5, icon:'🍞', name:'Food Surplus', desc:'Farming created extra food.', link:'Extra food allowed new jobs and activities.' },
+    { id:6, icon:'🛠', name:'Division of Labor', desc:'People developed different roles.', link:'People specialized in different skills.' },
+    { id:7, icon:'🏛', name:'Civilization', desc:'Societies became more complex.', link:'Organized societies developed.' }
+  ];
+
+  /* slotFill[i] holds an eventId or null, for i = 0..6 */
+  let slotFill = new Array(7).fill(null);
+  let explanations = new Array(6).fill('');
+  let selected = null; // { source:'pool'|'slot', id, slotIndex }
+  let bankOrder = [];
+  let flowchartInitialized = false;
+
+  function shuffledIds(){
+    const ids = dominoEvents.map(e => e.id);
+    for(let i = ids.length - 1; i > 0; i--){
+      const j = Math.floor(Math.random() * (i+1));
+      [ids[i], ids[j]] = [ids[j], ids[i]];
+    }
+    return ids;
+  }
+
+  function initFlowchart(){
+    if(flowchartInitialized) return;
+    flowchartInitialized = true;
+    bankOrder = shuffledIds();
+    renderFlowchart();
+  }
+
+  function renderFlowchart(){
+    // ----- word bank (jumbled, unplaced events) -----
+    const bank = document.getElementById('wordBank');
+    bank.innerHTML = '';
+    const unplaced = bankOrder.filter(id => !slotFill.includes(id));
+
+    if(unplaced.length === 0){
+      bank.innerHTML = '<div class="word-bank-empty">All events placed. Tap a box below to rearrange.</div>';
+    } else {
+      unplaced.forEach(id => {
+        const ev = dominoEvents.find(e => e.id === id);
+        const tile = document.createElement('div');
+        tile.className = 'event-tile';
+        if(selected && selected.source === 'pool' && selected.id === id) tile.classList.add('selected');
+        tile.innerHTML = `<span class="icon">${ev.icon}</span><span class="name">${ev.name}</span>`;
+        tile.onclick = () => onPoolClick(id);
+        bank.appendChild(tile);
+      });
+    }
+
+    // ----- flowchart: 7 slots with 6 arrow+explanation connectors between them -----
+    const flow = document.getElementById('flowchart');
+    flow.innerHTML = '';
+    for(let i = 0; i < 7; i++){
+      const id = slotFill[i];
+      const slot = document.createElement('div');
+      slot.className = 'flow-slot';
+      if(id !== null) slot.classList.add('filled');
+      if(selected && selected.source === 'slot' && selected.slotIndex === i) slot.classList.add('selected');
+
+      let inner = `<div class="step-n">${i + 1}</div>`;
+      if(id !== null){
+        const ev = dominoEvents.find(e => e.id === id);
+        inner += `<span class="icon">${ev.icon}</span><span class="name">${ev.name}</span>`;
+        inner += `<button class="remove-btn" aria-label="Remove card" data-remove="${i}">&times;</button>`;
+      } else {
+        inner += `<span class="empty-label">Tap to place a card</span>`;
+      }
+      slot.innerHTML = inner;
+      slot.addEventListener('click', (e) => {
+        if(e.target.closest('.remove-btn')) return;
+        onSlotClick(i);
+      });
+      const removeBtn = slot.querySelector('.remove-btn');
+      if(removeBtn){
+        removeBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          slotFill[i] = null;
+          if(selected && selected.source === 'slot' && selected.slotIndex === i) selected = null;
+          renderFlowchart();
+        });
+      }
+      flow.appendChild(slot);
+
+      if(i < 6){
+        const connector = document.createElement('div');
+        connector.className = 'flow-connector';
+        connector.innerHTML = `
+          <span class="flow-arrow">↓</span>
+          <span class="flow-explain-label">Why did this cause the next event?</span>
+          <textarea class="flow-explain" data-index="${i}" placeholder="Write your explanation here...">${explanations[i]}</textarea>
+        `;
+        connector.querySelector('textarea').addEventListener('input', (e) => {
+          explanations[i] = e.target.value;
+        });
+        flow.appendChild(connector);
+      }
+    }
+  }
+
+  function onPoolClick(id){
+    if(selected && selected.source === 'pool' && selected.id === id){
+      selected = null;
+    } else {
+      selected = { source: 'pool', id };
+    }
+    renderFlowchart();
+  }
+
+  function onSlotClick(index){
+    if(selected === null){
+      if(slotFill[index] !== null){
+        selected = { source: 'slot', id: slotFill[index], slotIndex: index };
+      }
+    } else if(selected.source === 'pool'){
+      slotFill[index] = selected.id;
+      selected = null;
+    } else if(selected.source === 'slot'){
+      if(selected.slotIndex === index){
+        selected = null;
+      } else {
+        const tmp = slotFill[index];
+        slotFill[index] = selected.id;
+        slotFill[selected.slotIndex] = tmp;
+        selected = null;
+      }
+    }
+    renderFlowchart();
+  }
+
+  function resetFlowchart(){
+    slotFill = new Array(7).fill(null);
+    explanations = new Array(6).fill('');
+    selected = null;
+    renderFlowchart();
+  }
+
+  /* ---------------- Screen 4: answer key ---------------- */
+  let answerKeyInitialized = false;
+  function initAnswerKey(){
+    if(answerKeyInitialized) return;
+    answerKeyInitialized = true;
+
+    const chain = document.getElementById('answerChain');
+    chain.innerHTML = '';
+    dominoEvents.forEach((ev, i) => {
+      const card = document.createElement('div');
+      card.className = 'flip-card';
+      card.innerHTML = `
+        <div class="answer-step-n">${i + 1}</div>
+        <div class="flip-inner">
+          <div class="flip-front">
+            <span class="icon">${ev.icon}</span>
+            <span class="name">${ev.name}</span>
+          </div>
+          <div class="flip-back">${ev.link}</div>
+        </div>
+      `;
+      card.onclick = () => card.classList.toggle('flipped');
+      chain.appendChild(card);
+
+      if(i < dominoEvents.length - 1){
+        const arrow = document.createElement('div');
+        arrow.className = 'answer-arrow';
+        arrow.textContent = '↓';
+        chain.appendChild(arrow);
+      }
+    });
+  }
+</script>
+
+</body>
+</html>
